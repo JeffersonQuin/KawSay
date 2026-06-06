@@ -1,0 +1,8 @@
+{
+  "installCommand": "npm install --prefix kawsay-frontend",
+  "buildCommand": "npm run build --prefix kawsay-frontend",
+  "outputDirectory": "kawsay-frontend/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
