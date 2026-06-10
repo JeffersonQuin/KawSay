@@ -1,43 +1,66 @@
 <template>
   <div class="login-container">
-    <div class="login-card">
-      <div class="tabs">
-        <button :class="{ active: activeTab === 'login' }" @click="activeTab = 'login'">
-          Iniciar Sesión
-        </button>
-        <button :class="{ active: activeTab === 'register' }" @click="activeTab = 'register'">
-          Registrarse
-        </button>
+    <div class="login-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+
+    <div class="login-wrapper">
+      <div class="login-brand">
+        <div class="brand-icon">🌿</div>
+        <h1>Kawsay</h1>
+        <p class="brand-tagline">Preservando lenguas nativas</p>
       </div>
 
-      <form @submit.prevent="activeTab === 'login' ? handleLogin() : handleRegister()">
-        <input 
-          v-model="email" 
-          type="email" 
-          placeholder="Correo electrónico"
-          required
-        />
-        <input 
-          v-model="password" 
-          type="password" 
-          placeholder="Contraseña"
-          required
-        />
-        <input 
-          v-if="activeTab === 'register'"
-          v-model="nombre" 
-          type="text" 
-          placeholder="Tu nombre"
-          required
-        />
-        
-        <button type="submit" :disabled="loading">
-          {{ loading ? 'Procesando...' : (activeTab === 'login' ? 'Ingresar' : 'Registrarse') }}
-        </button>
-        
-        <p v-if="error" class="error">{{ error }}</p>
-        <p v-if="mensajeExito" class="success">{{ mensajeExito }}</p>
-      </form>
+      <div class="login-card">
+        <div class="tabs">
+          <button :class="{ active: activeTab === 'login' }" @click="activeTab = 'login'">
+            Iniciar Sesión
+          </button>
+          <button :class="{ active: activeTab === 'register' }" @click="activeTab = 'register'">
+            Registrarse
+          </button>
+        </div>
+
+        <form @submit.prevent="activeTab === 'login' ? handleLogin() : handleRegister()">
+          <div class="input-group">
+            <label>Correo electrónico</label>
+            <input 
+              v-model="email" 
+              type="email" 
+              placeholder="tu@correo.com"
+              required
+            />
+          </div>
+          <div class="input-group">
+            <label>Contraseña</label>
+            <input 
+              v-model="password" 
+              type="password" 
+              placeholder="••••••••"
+              required
+            />
+          </div>
+          <div v-if="activeTab === 'register'" class="input-group">
+            <label>Tu nombre</label>
+            <input 
+              v-model="nombre" 
+              type="text" 
+              placeholder="¿Cómo te llamas?"
+              required
+            />
+          </div>
+          
+          <button type="submit" class="submit-btn" :disabled="loading">
+            <span v-if="loading" class="btn-spinner"></span>
+            {{ loading ? 'Procesando...' : (activeTab === 'login' ? 'Ingresar' : 'Crear cuenta') }}
+          </button>
+          
+          <p v-if="error" class="message error">{{ error }}</p>
+          <p v-if="mensajeExito" class="message success">{{ mensajeExito }}</p>
+        </form>
+      </div>
     </div>
   </div>
 </template>
@@ -103,8 +126,6 @@ const handleRegister = async () => {
   error.value = ''
   mensajeExito.value = ''
   
-  console.log('Intentando registro con:', email.value, nombre.value)
-  
   try {
     const { data, error: registerError } = await supabase.auth.signUp({
       email: email.value.trim(),
@@ -115,8 +136,6 @@ const handleRegister = async () => {
         }
       }
     })
-    
-    console.log('Respuesta de registro:', { data, error: registerError })
     
     if (registerError) throw registerError
     
@@ -150,84 +169,218 @@ const handleRegister = async () => {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 24px;
+  background: var(--gradient-hero);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-bg-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shape {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.12;
+}
+
+.shape-1 {
+  width: 500px;
+  height: 500px;
+  background: var(--accent-light);
+  top: -150px;
+  right: -100px;
+}
+
+.shape-2 {
+  width: 300px;
+  height: 300px;
+  background: #52b788;
+  bottom: -80px;
+  left: -60px;
+}
+
+.shape-3 {
+  width: 200px;
+  height: 200px;
+  background: white;
+  top: 40%;
+  left: 15%;
+}
+
+.login-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-brand {
+  text-align: center;
+  color: white;
+}
+
+.brand-icon {
+  font-size: 3rem;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+}
+
+.login-brand h1 {
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+
+.brand-tagline {
+  font-size: 0.95rem;
+  opacity: 0.85;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .login-card {
-  background: white;
-  border-radius: 20px;
-  padding: 40px;
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 36px 32px;
   width: 100%;
-  max-width: 400px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid rgba(255,255,255,0.2);
 }
 
 .tabs {
   display: flex;
-  gap: 10px;
-  margin-bottom: 30px;
+  gap: 4px;
+  margin-bottom: 28px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .tabs button {
   flex: 1;
-  padding: 10px;
-  background: none;
+  padding: 10px 16px;
+  background: transparent;
   border: none;
-  border-bottom: 2px solid #e0e0e0;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 16px;
-  transition: all 0.3s;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all var(--transition);
 }
 
 .tabs button.active {
-  border-bottom-color: #667eea;
-  color: #667eea;
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
 }
 
-input {
+.input-group {
+  margin-bottom: 18px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.input-group input {
   width: 100%;
-  padding: 12px;
-  margin: 10px 0;
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 16px;
-  box-sizing: border-box;
+  padding: 13px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--bg);
+  transition: all var(--transition);
 }
 
-input:focus {
+.input-group input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--primary-light);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
-button[type="submit"] {
+.submit-btn {
   width: 100%;
-  padding: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 14px;
+  background: var(--gradient-primary);
   color: white;
   border: none;
-  border-radius: 10px;
-  font-size: 16px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  margin-top: 10px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform var(--transition), box-shadow var(--transition);
+  box-shadow: 0 4px 16px rgba(26, 92, 58, 0.3);
 }
 
-button[type="submit"]:disabled {
-  opacity: 0.6;
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(26, 92, 58, 0.4);
+}
+
+.submit-btn:disabled {
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
-.error {
-  color: #e74c3c;
-  margin-top: 10px;
-  font-size: 14px;
-  text-align: center;
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
 }
 
-.success {
-  color: #27ae60;
-  margin-top: 10px;
-  font-size: 14px;
+.message {
+  margin-top: 14px;
+  font-size: 0.85rem;
   text-align: center;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.message.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.message.success {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+@media (min-width: 768px) {
+  .login-wrapper {
+    max-width: 440px;
+  }
 }
 </style>
